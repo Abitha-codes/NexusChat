@@ -25,17 +25,21 @@ const app = express();
 const server = http.createServer(app);
 
 // Socket.IO setup with CORS
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://nexus-chat-olive.vercel.app",
+];
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
     credentials: true,
   },
 });
 
-// ── Middleware ────────────────────────────────────────────────
 app.use(cors({
-  origin: process.env.CLIENT_URL || "http://localhost:5173",
+  origin: allowedOrigins,
   credentials: true,
 }));
 app.use(express.json({ limit: "10mb" }));
