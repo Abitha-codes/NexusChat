@@ -1,0 +1,112 @@
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+  width: 260px;
+  max-width: 100%;
+}
+
+/* Play button */
+.playBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.own .playBtn   { background: rgba(255,255,255,0.25); color: #fff; }
+.other .playBtn { background: var(--accent-light);    color: var(--accent); }
+.playBtn:hover  { transform: scale(1.08); opacity: 0.9; }
+
+/* Middle section */
+.middle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* Waveform */
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+}
+
+.bar {
+  width: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  transition: height 0.1s;
+}
+.own .bar   { background: rgba(255,255,255,0.55); }
+.other .bar { background: var(--accent); opacity: 0.6; }
+
+/* Animate bars when playing */
+.playing .bar {
+  animation: wave 0.8s ease-in-out infinite alternate;
+}
+@keyframes wave {
+  0%   { transform: scaleY(0.5); opacity: 0.5; }
+  100% { transform: scaleY(1.2); opacity: 1;   }
+}
+
+/* Progress track */
+.track {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.own .track   { background: rgba(255,255,255,0.3); }
+.other .track { background: var(--border-color); }
+
+.fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+.own .fill   { background: rgba(255,255,255,0.9); }
+.other .fill { background: var(--accent); }
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transition: left 0.1s linear;
+}
+.own .thumb   { background: #fff; }
+.other .thumb { background: var(--accent); }
+
+/* Timestamps */
+.times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+}
+.own .times   { color: rgba(255,255,255,0.7); }
+.other .times { color: var(--text-muted); }
+
+/* Download button */
+.dlBtn {
+  flex-shrink: 0;
+  font-size: 15px;
+  opacity: 0.65;
+  transition: opacity 0.15s;
+  display: flex;
+  align-items: center;
+}
+.own .dlBtn   { color: #fff; }
+.other .dlBtn { color: var(--text-secondary); }
+.dlBtn:hover  { opacity: 1; }
