@@ -2,7 +2,7 @@
 // pages/RegisterPage.jsx
 // ============================================================
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 import { toast } from "../components/common/Toast";
@@ -11,14 +11,19 @@ import { FiUser, FiMail, FiLock, FiEye, FiEyeOff, FiCamera } from "react-icons/f
 
 const RegisterPage = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, user, loading } = useAuth();
   const [form, setForm] = useState({
     name: "", email: "", password: "", confirmPassword: "",
   });
   const [profilePic, setProfilePic] = useState(null);
   const [preview, setPreview] = useState(null);
   const [showPass, setShowPass] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  // KEY FIX: Already logged-in users should go straight to home,
+  // not see the register form (e.g. when pressing browser Back).
+  if (loading) return null;
+  if (user) return <Navigate to="/" replace />;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -30,9 +35,9 @@ const RegisterPage = () => {
   };
 
   const validate = () => {
-    if (!form.name.trim()) { toast.error("Name is required"); return false; }
+    if (!form.name.trim())                  { toast.error("Name is required"); return false; }
     if (!/^\S+@\S+\.\S+$/.test(form.email)) { toast.error("Valid email required"); return false; }
-    if (form.password.length < 6) { toast.error("Password must be at least 6 characters"); return false; }
+    if (form.password.length < 6)           { toast.error("Password must be at least 6 characters"); return false; }
     if (form.password !== form.confirmPassword) { toast.error("Passwords do not match"); return false; }
     return true;
   };
@@ -40,7 +45,7 @@ const RegisterPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
-    setLoading(true);
+    setSubmitting(true);
     try {
       const formData = new FormData();
       formData.append("name", form.name);
@@ -53,11 +58,11 @@ const RegisterPage = () => {
       });
       login(data, data.token);
       toast.success("Account created! Welcome to Nexus 🎉");
-      navigate("/");
+      navigate("/", { replace: true }); // replace so Back doesn't return to /register
     } catch (err) {
       toast.error(err.response?.data?.message || "Registration failed");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
@@ -97,7 +102,12 @@ const RegisterPage = () => {
             <label>Name</label>
             <div className={styles.inputWrap}>
               <FiUser className={styles.inputIcon} />
-              <input name="name" placeholder="Your full name" value={form.name} onChange={handleChange} />
+              <input
+                name="name"
+                placeholder="Your full name"
+                value={form.name}
+                onChange={handleChange}
+              />
             </div>
           </div>
 
@@ -105,7 +115,13 @@ const RegisterPage = () => {
             <label>Email</label>
             <div className={styles.inputWrap}>
               <FiMail className={styles.inputIcon} />
-              <input type="email" name="email" placeholder="you@example.com" value={form.email} onChange={handleChange} />
+              <input
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={handleChange}
+              />
             </div>
           </div>
 
@@ -120,7 +136,11 @@ const RegisterPage = () => {
                 value={form.password}
                 onChange={handleChange}
               />
-              <button type="button" className={styles.eyeBtn} onClick={() => setShowPass((p) => !p)}>
+              <button
+                type="button"
+                className={styles.eyeBtn}
+                onClick={() => setShowPass((p) => !p)}
+              >
                 {showPass ? <FiEyeOff /> : <FiEye />}
               </button>
             </div>
@@ -140,8 +160,8 @@ const RegisterPage = () => {
             </div>
           </div>
 
-          <button type="submit" className={styles.submitBtn} disabled={loading}>
-            {loading ? "Creating account..." : "Create Account"}
+          <button type="submit" className={styles.submitBtn} disabled={submitting}>
+            {submitting ? "Creating account..." : "Create Account"}
           </button>
         </form>
 

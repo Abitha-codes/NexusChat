@@ -2,7 +2,7 @@
 // pages/LoginPage.jsx
 // ============================================================
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 import { toast } from "../components/common/Toast";
@@ -11,10 +11,16 @@ import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, user, loading } = useAuth();
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPass, setShowPass] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  // KEY FIX: If the user is already authenticated (e.g. they pressed the
+  // browser Back button after logging in), redirect them to the home page
+  // instead of showing the login form again. Wait for auth check first.
+  if (loading) return null; // App.jsx already shows LoadingScreen during loading
+  if (user) return <Navigate to="/" replace />;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -24,16 +30,16 @@ const LoginPage = () => {
       toast.error("Please fill in all fields");
       return;
     }
-    setLoading(true);
+    setSubmitting(true);
     try {
       const { data } = await api.post("/auth/login", form);
       login(data, data.token);
       toast.success("Welcome back!");
-      navigate("/");
+      navigate("/", { replace: true }); // replace so Back doesn't return to /login
     } catch (err) {
       toast.error(err.response?.data?.message || "Login failed");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
@@ -83,8 +89,8 @@ const LoginPage = () => {
             </div>
           </div>
 
-          <button type="submit" className={styles.submitBtn} disabled={loading}>
-            {loading ? "Signing in..." : "Sign In"}
+          <button type="submit" className={styles.submitBtn} disabled={submitting}>
+            {submitting ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
